@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quote Estimator — Freelance Photography &amp; Design</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <!-- =========================================================
+       PAGE HEADER (visible on screen; reprinted as invoice header)
+       ========================================================= -->
+  <!--Manual Contribution: Changing logo to my own -->
+  <header class="site-header">
+    <a href="http://127.0.0.1:5000">
+      <img src="/static/logo_Axel_Projectz_light.png" alt="📷 Axel Projectz" class="site-logo-img" />
+    </a>
+    <span class="site-tagline">Photography &amp; Design Quote Estimator</span>
+
+    <!-- Manual Contribution: Currency conversion USD, EUR, ZAR-->
+     <select id="currency-select" aria-label="Select Currency" class="site-currency">
+      <option value="USD">USD ($)</option>
+      <option value="ZAR">ZAR (R)</option>
+      <option value="EUR">EUR (€)</option>
+     </select>
+  </header>
+
+  <!-- =========================================================
+       MAIN GRID: left = form controls, right = invoice preview
+       ========================================================= -->
+  <main class="main-grid">
+
+    <!-- ---- LEFT PANEL: Quote Form ---- -->
+    <section class="panel form-panel" id="form-panel">
+      <h2 class="panel-title">New Quote</h2>
+
+      <!-- Client Info -->
+      <fieldset class="field-group">
+        <legend>Client Information</legend>
+
+        <label for="client-name">Client Name <span class="req">*</span></label>
+        <input type="text" id="client-name" placeholder="e.g. Jane Doe" required />
+
+        <label for="project-date">Project Date <span class="req">*</span></label>
+        <input type="date" id="project-date" required />
+      </fieldset>
+
+      <!-- Services Checkboxes -->
+      <fieldset class="field-group">
+        <legend>Services</legend>
+
+        <!-- Each checkbox carries a data-price attribute used by the JS calculator -->
+        <label class="service-label">
+          <input type="checkbox" class="service-cb" value="photography" data-price="150" />
+          Photography Session (1 hour, 50 Images) <span class="price-hint">$150.00</span>
+        </label>
+        <label class="service-label">
+          <input type="checkbox" class="service-cb" value="editing" data-price="80" />
+          Photo Editing &amp; Retouching <span class="price-hint">$80.00</span>
+        </label>
+        <label class="service-label">
+          <input type="checkbox" class="service-cb" value="logo" data-price="200" />
+          Logo Design <span class="price-hint">$200.00</span>
+        </label>
+        <label class="service-label">
+          <input type="checkbox" class="service-cb" value="brand_guide" data-price="350" />
+          Brand Style Guide <span class="price-hint">$350.00</span>
+        </label>
+        <label class="service-label">
+          <input type="checkbox" class="service-cb" value="social_media" data-price="120" />
+          Social Media Package <span class="price-hint">$120.00</span>
+        </label>
+        <label class="service-label">
+          <input type="checkbox" class="service-cb" value="print_layout" data-price="175" />
+          Print Layout / Brochure <span class="price-hint">$175.00</span>
+        </label>
+      </fieldset>
+
+      <!-- Additional Hours Slider -->
+      <fieldset class="field-group">
+        <legend>Additional Coverage Hours <span class="price-hint">($50.00 / hr)</span></legend>
+        <div class="slider-row">
+          <input type="range" id="hours-slider" min="0" max="20" step="1" value="0" />
+          <output id="hours-display">0 hrs</output>
+        </div>
+      </fieldset>
+
+      <!-- Discount -->
+      <fieldset class="field-group">
+        <legend>Discount</legend>
+        <label for="discount-pct">Discount %</label>
+        <input type="number" id="discount-pct" min="0" max="100" step="1" value="0" />
+      </fieldset>
+
+      <!-- Tax Toggle -->
+      <fieldset class="field-group">
+        <legend>Tax</legend>
+        <label class="service-label">
+          <input type="checkbox" id="tax-toggle" />
+          Apply 8.5% Sales Tax
+        </label>
+      </fieldset>
+
+      <!-- Action Buttons -->
+      <div class="btn-row" id="action-buttons">
+        <button type="button" id="btn-sample" class="btn btn-secondary">Load Sample Client</button>
+        <button type="button" id="btn-reset"  class="btn btn-outline">Reset</button>
+        <button type="button" id="btn-save"   class="btn btn-primary">Save Quote</button>
+      </div>
+    </section><!-- /form-panel -->
+
+    <!-- ---- RIGHT PANEL: Live Invoice Preview ---- -->
+    <section class="panel invoice-panel" id="invoice-panel">
+      <h2 class="panel-title">Invoice Preview</h2>
+
+      <!-- Invoice header (printed prominently) -->
+      <!--Manual Contribution: Logo added to Invoice Header-->
+      <div class="invoice-header">
+        <div class="inv-brand">
+          <img src="/static/logo_Axel_Projectz.png" alt="Axel Projectz Logo" class="inv-logo-img"/>
+        </div>
+        <div class="inv-meta">
+          <div>Quote&nbsp;#<span id="inv-id">—</span></div>
+          <div id="inv-client-name" class="inv-client">—</div>
+          <div id="inv-project-date" class="inv-date">—</div>
+        </div>
+      </div>
+
+      <!-- Line Items table (populated by JS) -->
+      <table class="line-items" id="line-items-table">
+        <thead>
+          <tr>
+            <th>Service / Item</th>
+            <th class="col-amt">Amount</th>
+          </tr>
+        </thead>
+        <tbody id="line-items-body">
+          <!-- Rows injected by calculateTotal() in app.js -->
+        </tbody>
+        <tfoot>
+          <tr id="row-discount" class="hidden">
+            <td>Discount (<span id="inv-discount-pct">0</span>%)</td>
+            <td class="col-amt text-neg" id="inv-discount-amt">−$0.00</td>
+          </tr>
+          <tr id="row-tax" class="hidden">
+            <td>Sales Tax (8.5%)</td>
+            <td class="col-amt" id="inv-tax-amt">$0.00</td>
+          </tr>
+          <tr class="total-row">
+            <td><strong>Grand Total</strong></td>
+            <td class="col-amt"><strong id="inv-grand-total">$0.00</strong></td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <!-- Print button — hidden during @media print -->
+      <div class="invoice-actions" id="invoice-actions">
+        <button type="button" id="btn-print" class="btn btn-outline" onclick="window.print()">
+          🖨 Print / Save as PDF
+        </button>
+      </div>
+
+      <!-- Print-only footer (hidden on screen via CSS) -->
+      <div class="print-footer" id="print-footer">
+        <p>Client: <span id="pf-client">—</span> &nbsp;|&nbsp; Date: <span id="pf-date">—</span></p>
+        <p>Grand Total: <strong id="pf-total">$0.00</strong></p>
+      </div>
+    </section><!-- /invoice-panel -->
+
+  </main><!-- /main-grid -->
+
+  <!-- =========================================================
+       SAVED QUOTES TABLE (below the grid; hidden during print)
+       ========================================================= -->
+  <section class="saved-quotes-section" id="saved-quotes-section">
+    <h2 class="section-title">Saved Quotes</h2>
+    <div id="quotes-empty" class="empty-msg">No quotes saved yet.</div>
+    <table class="quotes-table" id="quotes-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Client</th>
+          <th>Date</th>
+          <th>Services</th>
+          <th>Hrs</th>
+          <th>Disc %</th>
+          <th>Tax</th>
+          <th>Total</th>
+          <th>Saved At</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="quotes-tbody">
+        <!-- Rows injected by loadQuotes() in app.js -->
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Status / notification bar -->
+  <div id="status-bar" class="status-bar hidden" role="status" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

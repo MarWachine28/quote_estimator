@@ -1,0 +1,391 @@
+/* ============================================================
+   style.css — Freelance Photography & Design Quote Estimator
+   Stack: vanilla CSS, no external frameworks
+   ============================================================ */
+
+/* ---- CSS Custom Properties (colour palette & spacing) ---- */
+:root {
+  --bg:         #ffffff;
+  --surface:    #f7f8fa;
+  --border:     #e5e7eb;
+  --text:       #1f2328;
+  --muted:      #57606a;
+  --accent:     #3b82d4;
+  --accent-dk:  #2563a8;
+  --danger:     #dc2626;
+  --success:    #16a34a;
+  --radius:     6px;
+  --shadow:     0 1px 4px rgba(0,0,0,.08);
+  --gap:        1.25rem;
+}
+
+/* ---- Reset & Base ---- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--bg);
+}
+
+h2 { font-size: 1.1rem; font-weight: 600; }
+
+/* ---- Site Header ---- */
+/* Manual Contribution: Display options for logo img on site-header and sticky header*/
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1.5rem;
+  background: #2a2a2a;
+  color: #fff;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+/* Manual Contribution: Display currency optionsr*/
+.site-currency {
+  margin-left:auto;
+  padding: 0.35rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid #444;
+  background: #1f231f;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+/* Manual Contribution: Display options for logo img on site-header*/
+.site-logo-img {
+  height: 55px;
+  width: auto;
+  object-fit: contain;
+  border-radius: 4px;
+  transform: scale(2.5);
+  transform-origin: center; /* Keeps left anchored to left edge*/
+  overflow: hidden;
+  padding-left: 20px;
+}
+.site-tagline { font-size: 0.85rem; opacity: 0.9; margin-left: 3.5rem; }
+
+/* ---- Main 2-Column Grid ---- */
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap);
+  padding: var(--gap) 1.5rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* Stack to single column on narrow screens */
+@media (max-width: 720px) {
+  .main-grid { grid-template-columns: 1fr; }
+}
+
+/* ---- Panel (shared card style) ---- */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--gap);
+  box-shadow: var(--shadow);
+}
+.panel-title {
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  color: #2a2a2a;
+}
+
+/* ---- Fieldsets & Labels ---- */
+fieldset {
+  border: none;
+  margin-bottom: 1rem;
+}
+legend {
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  margin-bottom: 0.4rem;
+}
+label:not(.service-label) {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-top: 0.5rem;
+  margin-bottom: 0.2rem;
+}
+input[type="text"],
+input[type="date"],
+input[type="number"] {
+  width: 100%;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  background: var(--bg);
+  color: var(--text);
+}
+input[type="text"]:focus,
+input[type="date"]:focus,
+input[type="number"]:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.req { color: var(--danger); }
+
+/* ---- Service Checkboxes ---- */
+.service-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.service-label input[type="checkbox"] { width: 15px; height: 15px; cursor: pointer; }
+.price-hint { margin-left: auto; color: var(--muted); font-size: 0.8rem; }
+
+/* ---- Hours Slider ---- */
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+input[type="range"] { flex: 1; cursor: pointer; accent-color: var(--accent); }
+output#hours-display {
+  min-width: 3.5rem;
+  text-align: right;
+  font-weight: 600;
+  color: var(--accent);
+  font-size: 0.9rem;
+}
+
+/* ---- Discount number input ---- */
+#discount-pct { width: 6rem; }
+
+/* ---- Button Row ---- */
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.btn {
+  padding: 0.45rem 1rem;
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background .15s, color .15s;
+}
+.btn-primary   { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-dk); }
+.btn-secondary { background: #e0edff; color: var(--accent-dk); border-color: #c0d8f5; }
+.btn-secondary:hover { background: #c0d8f5; }
+.btn-outline   { background: transparent; color: var(--muted); border-color: var(--border); }
+.btn-outline:hover   { background: var(--border); color: var(--text); }
+.btn-danger    { background: transparent; color: var(--danger); border-color: var(--danger); font-size: 0.8rem; padding: 0.25rem 0.6rem; }
+.btn-danger:hover  { background: var(--danger); color: #fff; }
+
+/* ---- Invoice Panel ---- */
+/* Manual Contribution: Display options for logo img in invoice*/
+.invoice-panel { display: flex; flex-direction: column; gap: 0.75rem; }
+
+.inv-brand {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.inv-logo-img {
+  height: 85px;
+  width: auto;
+  object-fit: contain;
+  transform: scale(1.75);
+  transform-origin: left center; /* Keeps anchored to left center*/
+  overflow: hidden;
+}
+
+
+.invoice-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center; /* Manual */
+  gap: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid var(--border);
+}
+
+
+.inv-business { font-size: 1rem; }
+.inv-tagline  { font-size: 0.8rem; color: var(--muted); }
+.inv-meta     { text-align: center; font-size: 0.85rem; color: var(--muted); }
+.inv-client   { font-weight: 600; color: var(--text); }
+.inv-date     { font-size: 0.8rem; }
+
+/* ---- Line Items Table ---- */
+.line-items {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.line-items th,
+.line-items td {
+  padding: 0.4rem 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.line-items th { font-size: 0.75rem; text-transform: uppercase; color: var(--muted); }
+.col-amt { text-align: right; white-space: nowrap; }
+.text-neg { color: var(--danger); }
+
+/* Total row styling */
+.total-row td {
+  border-top: 2px solid var(--text);
+  border-bottom: none;
+  padding-top: 0.6rem;
+  font-size: 1rem;
+}
+
+/* Invoice action bar (print button) */
+.invoice-actions { margin-top: auto; }
+
+/* Print-only footer — hidden on screen */
+.print-footer { display: none; }
+
+/* ---- Saved Quotes Section ---- */
+.saved-quotes-section {
+  max-width: 1100px;
+  margin: 0 auto var(--gap);
+  padding: 0 1.5rem;
+}
+.section-title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+  color: var(--accent);
+}
+.empty-msg { color: var(--muted); font-size: 0.9rem; padding: 0.5rem 0; }
+
+.quotes-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.quotes-table th,
+.quotes-table td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+.quotes-table th { background: var(--border); font-size: 0.75rem; text-transform: uppercase; color: var(--muted); }
+.quotes-table tbody tr:last-child {white-space: nowrap;}
+.quotes-table tbody tr:last-child td { border-bottom: none; }
+.quotes-table tbody tr:hover { background: #edf3fb; }
+
+/* Manual Contribution*/
+.btn-load {
+  font-size: 0.8rem;
+  padding:0.25rem 0.6rem;
+  margin-right: 0.25rem;
+
+}
+
+/* ---- Status / Notification Bar ---- */
+.status-bar {
+  position: fixed;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--text);
+  color: #fff;
+  padding: 0.5rem 1.25rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  z-index: 999;
+  opacity: 1;
+  transition: opacity .4s;
+}
+.status-bar.hidden { display: none; }
+.status-bar.success { background: var(--success); }
+.status-bar.error   { background: var(--danger); }
+
+/* ---- Utility ---- */
+.hidden { display: none !important; }
+
+/* Manual Contribution-- Highlight invalid input fields*/
+.input-error {
+  border-color: var(--danger) !important;
+  background-color: #fef2f2 !important;
+}
+
+/* ============================================================
+   @media print — Invoice-only print layout
+   Rules from requirements.md § 4
+   ============================================================ */
+@media print {
+  /* Switch to serif for a professional printed invoice */
+  body {
+    font-family: Georgia, serif;
+    font-size: 12pt;
+    color: #000;
+    background: #fff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    margin: 1cm;
+  }
+
+  /* Hide everything except the invoice panel */
+  .site-header,
+  .form-panel,
+  #action-buttons,
+  .invoice-actions,
+  .saved-quotes-section,
+  .status-bar {
+    display: none !important;
+  }
+
+  /* Invoice panel takes the full page */
+  .main-grid {
+    display: block;
+    padding: 0;
+    max-width: 100%;
+  }
+  .invoice-panel {
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    background: #fff;
+  }
+
+  /* Show the print-only footer */
+  .print-footer {
+    display: block;
+    margin-top: 2cm;
+    padding-top: 0.5cm;
+    border-top: 1px solid #000;
+    font-size: 11pt;
+  }
+
+  /* Avoid page breaks inside the line-item table */
+  .line-items { page-break-inside: avoid; }
+
+  /* Accent colour on the invoice header falls back to black in print */
+  .panel-title, .inv-business { color: #000; }
+
+  /* Remove decorative border colours */
+  .invoice-header { border-bottom-color: #000; }
+  .total-row td   { border-top-color: #000; }
+}
