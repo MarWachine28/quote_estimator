@@ -194,3 +194,47 @@ grand_total       = post_discount + tax_amount
 | Frontend | Vanilla HTML5, CSS3, JavaScript (ES2020) |
 | Styling | Custom CSS (no external frameworks) |
 | Templating | Jinja2 (Flask default) |
+
+# How IBM Bob Was Used (AI-Assisted Development workflow)
+I used a spec-driven, incrememntal workflow in IBM Bob so that architectural decisions, database rules, and security boundaries were defined and passed by myseld before generating application code:
+
+**1\. Defining Rules & Constraints (`.bob/rules-agent.AGENTS.md`):**
+Before writing code, I configured `AGENTS.md` to contrain Bob to Python `Flask`, built-in `sqlite3` with parameterized `?` placeholders, and dependency-free `vanilla` `HTML/CSS/JS`-- preventing external frontend frameworks. 
+
+**2\. Specification & Planning(`docs/requirements.md` & `doc/plan.md`):**
+I had Bob draft a formal requirements document and phased implementation plan covering the SQLite `quotes` schema, REST API endpoints and invoice layout before generating source files. 
+
+**3\. Incremental Code Generation:**
+
+- Frontend Baseline: Bob Generated the 2-column form/invoice grid in `templates/index.html`, base styling in `static/style.css` and calculation logic in `static/app.js`.
+- Backend & Database Baseline: Bob Generated `app.py` to initialize `quotes.db` on startup and expose `GET`, `POST`, and `DELETE` endpoints under `/api/quotes`.
+
+**4\. Testing, Debugging & Manual Extensions:**
+- After running the generated app locally, I audited the code, fixed template/syntax issues, and manually built custom branding, currency conversion, quote reloading, sticky navigation, and full-stack validation features.
+
+# Core implemented features
+
+- **Real-Time Package Calculator (`static/app.js`):** Updates line items, subtotals, discounts, sale tax (`8.5%`), and grand totals instantaneously on every form input change.
+
+- **SQLite Persistence & REST API (`app.py` & `quotes.db`):**
+    - `GET /` - Serves the single-page application.
+    - `GET /api/quotes` - Returns all saved quotes ordered newest-first (`created_at DESC`).
+    - `POST /api/quotes` - Validates incmoing JSON payloads and inserts records via parameterized `?` SQL queries. 
+- **Live Invoice Preview & Print Styling (`templates/index.html` & `static/style.css`):** Formats selected packages into an invoice preview with `@media print` rules that hide the header, form controls and Saved Quotes table when printing or saving to PDF
+
+# Individual Contribution
+After Bob generated the initial baseline, I manually designed and implemented the following features across `templates/index.html`, `static/style.css`, `static/app.js`, and `app.py`:
+
+1. **Custom Brand Identity & Sticky Header (`template/index.html`, `static/style.css`):**
+    - Replaced the placeholder emoji header with custom Axel Projectz light and dark brand logos (`logo_Axel_Projectz_light.png` in the header linked to the home route, and `logo_Axel_Projectz.png`aligned flush-left in the invoice header).
+    - Styled `.site-header` and `.panel-title` with a dark charcoal theme (`#2a2a2a`), tuned logo scaling (`transform: scale(...)` with `transform-origin`), and made the top header sticky (`position: sticky; top: 0; z-index: 100`) with a drop shadow so the logo and currency switcher remain accessible while scrolling.
+    - Refined service package copy in `templates/index.html` to detail deliverables (`Photography Session (1 hour, 50 Images)`).
+2. **Multi-Currency Converter — USD, ZAR & EUR (`templates/index.html`, `static/style.css`, `static/app.js`):**
+    - Added a `#currency-select` dropdown (`.site-currency`) in the sticky header supporting USD ($), ZAR (R), and EUR (€).
+    - Built a centralized `CURRENCIES` conversion table, `formatCurrency()`, and `updateFormPriceHints()` in `static/app.js` (with optional live rate fetching via the Frankfurter API and offline fallback rates) so service checkbox hints, the live invoice preview, and the Saved Quotes table convert dynamically while keeping base USD totals consistent in SQLite.
+3. **Reloading Saved Quoteds into Invoice Preview (`templates/index.html`, `static/style.css`, `static/app.js`):**
+    - Added a Load button (`.btn-load`) alongside Delete in the Saved Quotes table and implemented `populateQuoteFromRecords(q, services)` in `static/app.js.`
+    -  Clicking Load restores the saved client name, project date, checked services, coverage hours, discount percentage, tax toggle, and `Quote #` (quote number) back into the form and invoice preview, clears any error highlights, and scrolls smoothly to the top of the page.
+4. **Full-Stack Input & Past-Date Validation (`app.py`, `static/app.js`, `static/styles.css`):**
+    - Backend (`app.py`): Added server-side checks in `create_quote()` to strip and reject whitespace-only `client_name` strings, reject negative `hours` or grand_total values, and validate project_date using `date.fromisoformat()` inside a `try/except ValueError` block so past dates (`chosen_date < date.today()`) are rejected with HTTP `400` errors.
+    - Frontend (`static/app.js` & `static/style.css`): Set `elProjectDate.min` to today's local date (`en-CA` format) to block past dates in the browser calendar, added real-time `0–100` clamping on `#discount-pct`, and created `.input-error `styling to highlight missing required inputs in red until valid values are entered.
