@@ -503,6 +503,7 @@ elCurrencySelect.addEventListener('change', () => {
 // ============================================================
 // Initialisation — run when the DOM is ready
 // ============================================================
-
+// Manual Contribution: Disable Past dates in browser
+elProjectDate.min = new Date().toLocaleDateString('en-CA');
 calculateTotal(); // render invoice in its default empty state
 loadQuotes();     // populate the saved-quotes table from the API
